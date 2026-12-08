@@ -23,7 +23,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.UnknownNullability;
 import wbs.utils.util.WbsEventUtils;
 import wbs.utils.util.WbsFileUtil;
@@ -68,10 +67,6 @@ public abstract class WbsPlugin extends JavaPlugin implements Keyed {
 	private Style errorStyle = Style.style(NamedTextColor.RED);
 	@UnknownNullability
 	private Component prefix;
-
-	protected WbsPlugin() {
-		WbsPluginRegistry.INSTANCE.register(this);
-	}
 
 	@Override
 	public abstract void onEnable();
