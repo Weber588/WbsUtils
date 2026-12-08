@@ -5,7 +5,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -36,10 +35,9 @@ public class WbsMessage {
         return this;
     }
 
-    private @NotNull Component toComponent() {
+    private Component toComponent() {
         return Component.join(JoinConfiguration.builder().build(), components);
     }
-
 
     @SafeVarargs
     public final <T extends CommandSender> WbsMessage send(T... receivers) {

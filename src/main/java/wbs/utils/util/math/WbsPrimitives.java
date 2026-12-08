@@ -1,11 +1,32 @@
 package wbs.utils.util.math;
 
+import com.google.common.collect.BiMap;
+import com.google.common.collect.HashBiMap;
+
+import javax.annotation.CheckReturnValue;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public class WbsPrimitives {
+    private static final BiMap<Class<?>, Class<?>> PRIMITIVE_CLASSES = HashBiMap.create();
+
+    static {
+        PRIMITIVE_CLASSES.putAll(Map.of(
+                Void.class, void.class,
+                Boolean.class, boolean.class,
+                Byte.class, byte.class,
+                Character.class, char.class,
+                Short.class, short.class,
+                Integer.class, int.class,
+                Long.class, long.class,
+                Float.class, float.class,
+                Double.class, double.class
+        ));
+    }
+
     public static Number add(Number a, Number b) {
         return ADD.apply(a, b);
     }
@@ -38,8 +59,39 @@ public class WbsPrimitives {
         return TO_STRING.apply(a);
     }
 
+    /**
+     * Attempts to box a primitive class into its wrapper. Otherwise, return the value itself.
+     * @param clazz The class to box, if it's a primitive.
+     * @return The boxed version of a primitive, otherwise the class itself. The result of
+     * this method will never satisfy {@link Class#isPrimitive()} == true
+     */
+    public static <T> Class<T> box(Class<T> clazz) {
+        if (!clazz.isPrimitive()) {
+            return clazz;
+        }
+
+        //noinspection unchecked
+        return (Class<T>) PRIMITIVE_CLASSES.inverse().get(clazz);
+    }
+
+    /**
+     * Attempts to unbox a primitive wrapper class. Otherwise, return the value itself.
+     * @param clazz The class to unbox, if it's a primitive wrapper.
+     * @return The unboxed version of a primitive wrapper, otherwise the class itself
+     */
+    public static <T> Class<T> unbox(Class<T> clazz) {
+        if (clazz.isPrimitive()) {
+            return clazz;
+        }
+
+        //noinspection unchecked
+        return (Class<T>) PRIMITIVE_CLASSES.getOrDefault(clazz, clazz);
+    }
+
+    @CheckReturnValue
     @SuppressWarnings("unchecked")
     public static <T extends Number> T convertNumber(Number number, Class<T> clazz) {
+        clazz = (Class<T>) box(clazz);
         if (clazz == Double.class) {
             return (T) (Double) number.doubleValue();
         }

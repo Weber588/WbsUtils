@@ -14,6 +14,7 @@ import wbs.utils.util.configuration.conditions.comparisons.ComparisonManager;
 import wbs.utils.util.configuration.conditions.comparisons.ComparisonOperator;
 import wbs.utils.util.configuration.conditions.item.component.ItemComponentReader;
 import wbs.utils.util.configuration.conditions.item.component.ItemComponentReaderManager;
+import wbs.utils.util.plugin.WbsAbstractSettings;
 import wbs.utils.util.plugin.WbsSettings;
 
 import java.util.Objects;
@@ -52,7 +53,7 @@ public class ItemComponentCondition implements ItemCondition {
     @Nullable
     private ItemComponentReader<?> componentReader;
 
-    public ItemComponentCondition(ConfigurationSection section, @Nullable WbsSettings settings, @Nullable String directory) {
+    public ItemComponentCondition(ConfigurationSection section, @Nullable WbsAbstractSettings settings, @Nullable String directory) {
         WbsValueReader configReader = new WbsValueReader(section, "operation", directory)
                 .settings(settings)
                 .isRequired(true);

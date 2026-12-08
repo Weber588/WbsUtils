@@ -4,13 +4,12 @@ import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.jspecify.annotations.NullMarked;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.nio.file.Path;
 import java.util.logging.Logger;
 
-@NullMarked
 @SuppressWarnings("unused")
 public abstract class WbsSettings extends WbsAbstractSettings {
 	protected WbsPlugin plugin;
@@ -82,6 +81,11 @@ public abstract class WbsSettings extends WbsAbstractSettings {
         }
 
         return configFile;
+	}
+
+	@Override
+	public WbsPlugin getPlugin() {
+		return plugin;
 	}
 
 	@Override

@@ -1,6 +1,6 @@
 package wbs.utils.util.persistent;
 
-import org.bukkit.Keyed;
+import net.kyori.adventure.key.Keyed;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataAdapterContext;
 import org.jetbrains.annotations.NotNull;
@@ -29,7 +29,7 @@ public class KeyedPersistentDataType<T extends Keyed> implements WbsPersistentDa
 
     @Override
     public @NotNull String toPrimitive(@NotNull T keyedValue, @NotNull PersistentDataAdapterContext persistentDataAdapterContext) {
-        return keyedValue.getKey().asString();
+        return keyedValue.key().asString();
     }
 
     @Override

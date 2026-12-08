@@ -14,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NullMarked;
 import wbs.utils.exceptions.InvalidConfigurationException;
 import wbs.utils.util.configuration.WbsConfigReader;
+import wbs.utils.util.plugin.WbsAbstractSettings;
 import wbs.utils.util.plugin.WbsSettings;
 
 import java.util.Optional;
@@ -36,7 +37,7 @@ public class AttributeValueReader implements ItemComponentReader<Double> {
     @Nullable
     private final EquipmentSlot requireSlot;
 
-    public AttributeValueReader(ConfigurationSection section, @Nullable WbsSettings settings, @Nullable String directory) {
+    public AttributeValueReader(ConfigurationSection section, @Nullable WbsAbstractSettings settings, @Nullable String directory) {
         Attribute checkAttribute = WbsConfigReader.getRegistryEntry(section, "attribute", RegistryKey.ATTRIBUTE);
         if (checkAttribute == null) {
             throw new InvalidConfigurationException("", directory + "/attribute");

@@ -6,27 +6,24 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.event.HoverEventSource;
 import org.bukkit.command.CommandSender;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
 import java.util.LinkedList;
 
 @SuppressWarnings("unused")
 public class WbsMessageBuilder {
-    @NotNull
     private final WbsPlugin plugin;
 
     private final LinkedList<Component> components = new LinkedList<>();
 
     @SuppressWarnings("NotNullFieldNotInitialized") // initialized via the append method
-    @NotNull
     private Component mostRecent;
 
-    public WbsMessageBuilder(@NotNull WbsPlugin plugin, String message) {
+    public WbsMessageBuilder(WbsPlugin plugin, String message) {
         this.plugin = plugin;
         append(message);
     }
-    public WbsMessageBuilder(@NotNull WbsPlugin plugin, Component message) {
+    public WbsMessageBuilder(WbsPlugin plugin, Component message) {
         this.plugin = plugin;
         append(message);
     }

@@ -30,7 +30,8 @@ public class TextDisplayParticleBuilder extends DisplayParticleBuilder<TextDispl
         return new Vector3f(SCALE_TO_SQUARE);
     }
 
-    public static final float DEFAULT_TEXT_DISPLAY_HEIGHT = 4f;
+    public static final float DEFAULT_TEXT_DISPLAY_HEIGHT = 0.25f;
+    public static final float DEFAULT_TEXT_DISPLAY_WIDTH = 0.125f;
 
     /**
      * In vanilla, text displays are 4/10th of a block pixel (1/40th of a block) too far to the left.
@@ -64,7 +65,7 @@ public class TextDisplayParticleBuilder extends DisplayParticleBuilder<TextDispl
 
         display.text(Objects.requireNonNullElse(text, DEFAULT_TEXT));
 
-        display.setBackgroundColor(backgroundColor);
+     //   display.setBackgroundColor(backgroundColor);
 
     /*
         if (!rotationFrames.isEmpty()) {

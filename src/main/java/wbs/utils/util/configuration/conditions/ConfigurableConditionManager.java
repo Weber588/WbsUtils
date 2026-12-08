@@ -12,6 +12,7 @@ import wbs.utils.util.configuration.ConfigConstructor;
 import wbs.utils.util.configuration.SectionConfigConstructor;
 import wbs.utils.util.configuration.TrivialConfigConstructor;
 import wbs.utils.util.configuration.conditions.item.ItemComponentCondition;
+import wbs.utils.util.plugin.WbsAbstractSettings;
 import wbs.utils.util.plugin.WbsSettings;
 
 import java.util.ArrayList;
@@ -104,7 +105,7 @@ public class ConfigurableConditionManager {
     }
 
     @Nullable
-    public static ConfigurableCondition buildCondition(ConfigurationSection parent, String key, @Nullable WbsSettings settings, @Nullable String directory) {
+    public static ConfigurableCondition buildCondition(ConfigurationSection parent, String key, @Nullable WbsAbstractSettings settings, @Nullable String directory) {
         return CONDITIONS.stream()
                 .filter(reg -> reg.matches(key))
                 .findFirst()

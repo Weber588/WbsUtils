@@ -5,6 +5,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 import wbs.utils.exceptions.InvalidConfigurationException;
 import wbs.utils.util.configuration.WbsConfigReader;
+import wbs.utils.util.plugin.WbsAbstractSettings;
 import wbs.utils.util.plugin.WbsSettings;
 
 import java.util.*;
@@ -16,7 +17,7 @@ public abstract class ConditionAggregator implements GenericCondition {
         this.conditions.addAll(conditions);
     }
 
-    public ConditionAggregator(ConfigurationSection parent, String key, @Nullable WbsSettings settings, @Nullable String directory) {
+    public ConditionAggregator(ConfigurationSection parent, String key, @Nullable WbsAbstractSettings settings, @Nullable String directory) {
         if (!parent.isList(key)) {
             throw new InvalidConfigurationException("Can only aggregate a list of conditions.", directory == null ? null : directory + "/" + key);
         }

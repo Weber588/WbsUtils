@@ -12,9 +12,7 @@ import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.World;
+import org.bukkit.*;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -26,7 +24,7 @@ import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.NonNull;
+import org.jetbrains.annotations.UnknownNullability;
 import wbs.utils.util.WbsEventUtils;
 import wbs.utils.util.WbsFileUtil;
 import wbs.utils.util.commands.brigadier.WbsErrorsSubcommand;
@@ -55,8 +53,7 @@ import java.util.logging.Logger;
  * @author Weber588
  */
 @SuppressWarnings({"unused", "UnusedReturnValue"})
-public abstract class WbsPlugin extends JavaPlugin {
-
+public abstract class WbsPlugin extends JavaPlugin implements Keyed {
 	@Deprecated(forRemoval = true)
 	public Logger logger = getLogger();
 	@Deprecated(forRemoval = true)
@@ -69,7 +66,12 @@ public abstract class WbsPlugin extends JavaPlugin {
 	private Style defaultStyle = Style.style(NamedTextColor.GREEN);
 	private Style highlightStyle = Style.style(NamedTextColor.BLUE);
 	private Style errorStyle = Style.style(NamedTextColor.RED);
+	@UnknownNullability
 	private Component prefix;
+
+	protected WbsPlugin() {
+		WbsPluginRegistry.INSTANCE.register(this);
+	}
 
 	@Override
 	public abstract void onEnable();
@@ -288,10 +290,12 @@ public abstract class WbsPlugin extends JavaPlugin {
 		return WbsErrorsSubcommand.getStatic(this, getSettings());
 	}
 
+	@UnknownNullability
 	public WbsSettings getSettings() {
 		return null;
 	}
 
+	@UnknownNullability
 	public WbsBootstrapSettings<?> getBoostrapSettings() {
 		return null;
 	}
@@ -305,7 +309,7 @@ public abstract class WbsPlugin extends JavaPlugin {
 	 *                 after the async runnable executes
 	 * @return The Id of the task created
 	 */
-	public int runAsync(@NotNull Runnable runnable, @NotNull Runnable callback) {
+	public int runAsync(Runnable runnable, Runnable callback) {
 		return new BukkitRunnable() {
 			@Override
 			public void run() {
@@ -321,7 +325,7 @@ public abstract class WbsPlugin extends JavaPlugin {
 	 * @param runnable The runnable to execute asynchronously
 	 * @return The Id of the task created
 	 */
-	public int runAsync(@NotNull Runnable runnable) {
+	public int runAsync(Runnable runnable) {
 		return new BukkitRunnable() {
 			@Override
 			public void run() {
@@ -336,7 +340,7 @@ public abstract class WbsPlugin extends JavaPlugin {
 	 * @param runnable The block of code to run
 	 * @return The Id of the task created
 	 */
-	public int runSync(@NotNull Runnable runnable) {
+	public int runSync(Runnable runnable) {
 		return new BukkitRunnable() {
 			@Override
 			public void run() {
@@ -349,26 +353,26 @@ public abstract class WbsPlugin extends JavaPlugin {
 	 * Run a block of code in the main thread at the end of the current tick.
 	 * @param runnable The block of code to run
 	 */
-	public void runAtEndOfTick(@NotNull Runnable runnable) {
+	public void runAtEndOfTick(Runnable runnable) {
 		getFromEvent(ServerTickEndEvent.class, event -> true, event -> runnable.run());
 	}
 
-	public <T> int getAsync(@NotNull Supplier<T> getter, @NotNull Consumer<T> consumer) {
+	public <T> int getAsync(Supplier<T> getter, Consumer<T> consumer) {
 		return runAsync(() -> {
 			T obj = getter.get();
 			runSync(() -> consumer.accept(obj));
 		});
 	}
 
-	public <E extends Event, T> WbsEventUtils.EventHandlerMethod<E> getFromEvent(Class<E> eventClass, Predicate<E> eventFilter, @NotNull Consumer<E> onEvent) {
+	public <E extends Event, T> WbsEventUtils.EventHandlerMethod<E> getFromEvent(Class<E> eventClass, Predicate<E> eventFilter, Consumer<E> onEvent) {
 		return getFromEvent(eventClass, eventFilter, onEvent, 1);
 	}
 
-	public <E extends Event, T> WbsEventUtils.EventHandlerMethod<E> getFromEvent(Class<E> eventClass, Predicate<E> eventFilter, @NotNull Consumer<E> onEvent, int maxUses) {
+	public <E extends Event, T> WbsEventUtils.EventHandlerMethod<E> getFromEvent(Class<E> eventClass, Predicate<E> eventFilter, Consumer<E> onEvent, int maxUses) {
 		return getFromEvent(eventClass, eventFilter, onEvent,  maxUses, EventPriority.NORMAL);
 	}
 
-	public <E extends Event, T> WbsEventUtils.EventHandlerMethod<E> getFromEvent(Class<E> eventClass, Predicate<E> eventFilter, @NotNull Consumer<E> onEvent, EventPriority priority) {
+	public <E extends Event, T> WbsEventUtils.EventHandlerMethod<E> getFromEvent(Class<E> eventClass, Predicate<E> eventFilter, Consumer<E> onEvent, EventPriority priority) {
 		return getFromEvent(eventClass, eventFilter, onEvent, 1, priority);
 	}
 
@@ -383,7 +387,7 @@ public abstract class WbsPlugin extends JavaPlugin {
 	 * @param <E> The event type to be listened to. Must be an event class that can be registered to, by having a getHandlerList method.
 	 * @return The listener used for registration, so {@link HandlerList#unregister(Listener)} can be used to cancel early.
 	 */
-	public <E extends Event> WbsEventUtils.EventHandlerMethod<E> getFromEvent(Class<E> eventClass, Predicate<E> eventFilter, @NotNull Consumer<E> onEvent, int maxUses, EventPriority priority) {
+	public <E extends Event> WbsEventUtils.EventHandlerMethod<E> getFromEvent(Class<E> eventClass, Predicate<E> eventFilter, Consumer<E> onEvent, int maxUses, EventPriority priority) {
 		HandlerList handlerList;
 
 		try {
@@ -412,7 +416,7 @@ public abstract class WbsPlugin extends JavaPlugin {
 		return listener;
 	}
 
-	public int runLater(@NotNull Runnable runnable, long ticksLater) {
+	public int runLater(Runnable runnable, long ticksLater) {
 		return new BukkitRunnable() {
 			@Override
 			public void run() {
@@ -421,7 +425,7 @@ public abstract class WbsPlugin extends JavaPlugin {
 		}.runTaskLater(this, ticksLater).getTaskId();
 	}
 
-	public int runLaterAsync(@NotNull Runnable runnable, long ticksLater) {
+	public int runLaterAsync(Runnable runnable, long ticksLater) {
 		return new BukkitRunnable() {
 			@Override
 			public void run() {
@@ -430,7 +434,7 @@ public abstract class WbsPlugin extends JavaPlugin {
 		}.runTaskLaterAsynchronously(this, ticksLater).getTaskId();
 	}
 
-	public int runTimer(@NotNull Consumer<BukkitRunnable> consumer, long delay, long interval) {
+	public int runTimer(Consumer<BukkitRunnable> consumer, long delay, long interval) {
 		return new BukkitRunnable() {
 			@Override
 			public void run() {
@@ -439,7 +443,7 @@ public abstract class WbsPlugin extends JavaPlugin {
 		}.runTaskTimer(this, delay, interval).getTaskId();
 	}
 
-	public int runTimerNTimes(@NotNull Consumer<BukkitRunnable> consumer, int times, long delay, long interval) {
+	public int runTimerNTimes(Consumer<BukkitRunnable> consumer, int times, long delay, long interval) {
 		return new BukkitRunnable() {
 			int age = 0;
 
@@ -468,7 +472,7 @@ public abstract class WbsPlugin extends JavaPlugin {
 
 	// Overriding this to prevent the pointless warnings when replace is false and the file already exists.
 	@Override
-	public void saveResource(@NonNull String resourcePath, boolean replace) {
+	public void saveResource(String resourcePath, boolean replace) {
         if (Strings.isNullOrEmpty(resourcePath)) {
 			throw new IllegalArgumentException("ResourcePath cannot be null or empty");
         }
@@ -526,5 +530,10 @@ public abstract class WbsPlugin extends JavaPlugin {
 				buildMessage(message).toComponent()
 		);
 		return new SimpleCommandExceptionType(serialized).create();
+	}
+
+	@Override
+	public NamespacedKey getKey() {
+		return new NamespacedKey("wbs", namespace());
 	}
 }

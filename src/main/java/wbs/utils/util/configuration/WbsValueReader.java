@@ -19,6 +19,7 @@ import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import wbs.utils.exceptions.InvalidConfigurationException;
 import wbs.utils.util.WbsEnums;
+import wbs.utils.util.plugin.WbsAbstractSettings;
 import wbs.utils.util.plugin.WbsSettings;
 
 import java.text.NumberFormat;
@@ -33,7 +34,7 @@ public class WbsValueReader {
     public static final String DEFAULT_REQUIRED_VALUE_ERROR = "\"%s\" is a required value.";
 
     @Nullable
-    private WbsSettings settings;
+    private WbsAbstractSettings settings;
     private boolean isRequired = false;
     private String requiredValueString = DEFAULT_REQUIRED_VALUE_ERROR;
     private ConfigurationSection section;
@@ -127,11 +128,11 @@ public class WbsValueReader {
         return this;
     }
 
-    public @Nullable WbsSettings settings() {
+    public @UnknownNullability WbsAbstractSettings settings() {
         return settings;
     }
 
-    public WbsValueReader settings(@Nullable WbsSettings settings) {
+    public WbsValueReader settings(@Nullable WbsAbstractSettings settings) {
         this.settings = settings;
         return this;
     }
@@ -306,7 +307,12 @@ public class WbsValueReader {
 
     @UnknownNullability
     public Object read() {
-        Object value = section.get(key);
+        return read(null);
+    }
+
+    @UnknownNullability
+    public Object read(@Nullable Object defaultValue) {
+        Object value = section.get(key, defaultValue);
 
         return validateNullability(value);
     }
@@ -535,7 +541,27 @@ public class WbsValueReader {
 
     @UnknownNullability
     public String readString() {
-        return validateNullability(section.getString(key));
+        return readString(null);
+    }
+
+    @Contract("!null -> !null")
+    @UnknownNullability
+    public String readString(@Nullable String defaultValue) {
+        return validateNullability(section.getString(key, defaultValue));
+    }
+
+    public Boolean readBoolean() {
+        return readBoolean(null);
+    }
+
+    @Contract("!null -> !null")
+    @UnknownNullability
+    public Boolean readBoolean(@Nullable Boolean defaultValue) {
+        if (section.isBoolean(key)) {
+            return section.getBoolean(key);
+        }
+
+        return validateNullability(defaultValue);
     }
 
     @Contract("!null -> !null")

@@ -40,9 +40,9 @@ public class DisplayParticleBuilder<T extends Display> extends EntityParticleBui
     @Override
     protected EntityParticle<T> buildInternal(T entity, List<Player> viewers) {
         return new DisplayParticle<>(entity, usePackets, maxAge, viewers, LinkedHashMultimap.create(this.keyframes), LinkedHashMultimap.create(this.dynamicKeyframes))
-                .transformation(transformation)
-                .rotationPivot(rotationPivot)
-                .setAngularVelocity(angularVelocity)
+                .transformation(new Matrix4f(transformation))
+                .rotationPivot(rotationPivot != null ? rotationPivot.clone() : null)
+                .setAngularVelocity(angularVelocity != null ? angularVelocity.clone() : null)
                 .setAngularDrag(angularDrag)
                 .setTickForce(tickForce != null ? tickForce.clone() : null)
                 .setDrag(drag)
@@ -54,7 +54,7 @@ public class DisplayParticleBuilder<T extends Display> extends EntityParticleBui
         display.setInterpolationDuration(interpolationDuration);
         display.setTeleportDuration(teleportDuration);
 
-        display.setTransformationMatrix(transformation);
+        display.setTransformationMatrix(new Matrix4f(transformation));
 
         super.configure(display);
     }
@@ -105,7 +105,7 @@ public class DisplayParticleBuilder<T extends Display> extends EntityParticleBui
     }
 
     public DisplayParticleBuilder<T> rotationPivot(@Nullable Vector rotationPivot) {
-        this.rotationPivot = rotationPivot;
+        this.rotationPivot = rotationPivot != null ? rotationPivot.clone() : null;
         return this;
     }
 }

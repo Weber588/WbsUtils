@@ -10,6 +10,7 @@ import org.bukkit.persistence.ListPersistentDataType;
 import org.bukkit.persistence.PersistentDataAdapterContext;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,6 +26,25 @@ public interface WbsPersistentDataType<P, T> extends PersistentDataType<P, T> {
     PersistentItemByteType ITEM_AS_BYTES = new PersistentItemByteType();
     PersistentKeyType NAMESPACED_KEY = new PersistentKeyType();
     PersistentUUIDType UUID = new PersistentUUIDType();
+
+
+
+    @Nullable
+
+
+    @Contract("_, _, _, !null -> !null")
+    static <T> T getOrDefault(@NotNull PersistentDataContainerView container, NamespacedKey key, PersistentDataType<?, T> type, T defaultValue) {
+        if (container.has(key, type)) {
+            T value = container.get(key, type);
+            if (value == null) {
+                return defaultValue;
+            } else {
+                return value;
+            }
+        } else {
+            return defaultValue;
+        }
+    }
 
     static <T> void setIfNotDefault(@NotNull PersistentDataContainer container,
                                     @NotNull NamespacedKey key,

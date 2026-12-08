@@ -5,18 +5,16 @@ import org.apache.commons.lang3.Validate;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
-import org.jspecify.annotations.NullMarked;
+import wbs.utils.util.plugin.feature.FeatureSettings;
 import wbs.utils.util.string.WbsStrings;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -27,7 +25,6 @@ import java.util.logging.Logger;
  * Includes methods for logging configuration errors and safely loading configs.
  * @author Weber588
  */
-@NullMarked
 @SuppressWarnings("unused")
 public abstract class WbsAbstractSettings {
     protected ArrayList<String> errors = new ArrayList<>();
@@ -164,9 +161,9 @@ public abstract class WbsAbstractSettings {
     @Nullable
     @SuppressWarnings("ResultOfMethodCallIgnored")
     protected YamlConfiguration saveYamlData(@Nullable YamlConfiguration config,
-                                             @NotNull String fileName,
-                                             @NotNull String dataName,
-                                             @NotNull Consumer<YamlConfiguration> delegate) {
+                                             String fileName,
+                                             String dataName,
+                                             Consumer<YamlConfiguration> delegate) {
         File file = new File(getDataFolder(), fileName);
         if (config == null) {
             try {
@@ -210,4 +207,64 @@ public abstract class WbsAbstractSettings {
 
         return configFile;
     }
+
+    @ApiStatus.OverrideOnly
+    public List<FeatureSettings> getFeatures() {
+        return List.of();
+    }
+
+    /**
+     * Load all features provided by {@link #getFeatures()} from the child section of the given config, returning whether a save is required.
+     * @param config The parent section to read from
+     * @param sectionKey The key for the child section to attempt reading from
+     * @param regenerate Whether missing subsections/fields of the given features should populate if missing
+     * @return True if the config has been updated and requires saving.
+     */
+    public boolean loadFeatures(ConfigurationSection config, String sectionKey, boolean regenerate) {
+        return loadFeatures(config, sectionKey, regenerate, getFeatures());
+    }
+
+    /**
+     * Load all features from the child section of the given config, returning whether a save is required.
+     * @param config The parent section to read from
+     * @param sectionKey The key for the child section to attempt reading from
+     * @param regenerate Whether missing subsections/fields of the given features should populate if missing
+     * @param features The features to load
+     * @return True if the config has been updated and requires saving.
+     */
+    public boolean loadFeatures(ConfigurationSection config, String sectionKey, boolean regenerate, FeatureSettings ... features) {
+        return loadFeatures(config, sectionKey, regenerate, List.of(features));
+    }
+
+    /**
+     * Load all features from the child section of the given config, returning whether a save is required.
+     * @param config The parent section to read from
+     * @param sectionKey The key for the child section to attempt reading from
+     * @param regenerate Whether missing subsections/fields of the given features should populate if missing
+     * @param features The features to load
+     * @return True if the config has been updated and requires saving.
+     */
+    public boolean loadFeatures(ConfigurationSection config, String sectionKey, boolean regenerate, Collection<FeatureSettings> features) {
+        ConfigurationSection featureSection;
+        if (config.isConfigurationSection(sectionKey)) {
+            featureSection = Objects.requireNonNull(config.getConfigurationSection(sectionKey));
+        } else {
+            featureSection = config.createSection(sectionKey);
+        }
+
+        boolean requireSave = false;
+
+        for (FeatureSettings feature : features) {
+            requireSave |= feature.addSectionIfAbsent(featureSection, this);
+            feature.reloadFromParent(featureSection, this);
+
+            if (regenerate) {
+                requireSave |= feature.writeSection(feature.getRequiredSection(featureSection, this), this);
+            }
+        }
+
+        return requireSave;
+    }
+
+    public abstract WbsPlugin getPlugin();
 }

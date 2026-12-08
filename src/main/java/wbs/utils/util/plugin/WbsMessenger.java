@@ -3,7 +3,7 @@ package wbs.utils.util.plugin;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.List;
@@ -19,12 +19,12 @@ import java.util.Set;
 @SuppressWarnings("unused")
 public abstract class WbsMessenger {
 	
-	protected @NotNull WbsPlugin plugin;
+	protected WbsPlugin plugin;
 
 	/**
 	 * @param plugin The WbsPlugin to wrap messaging methods for
 	 */
-	public WbsMessenger(@NotNull WbsPlugin plugin) {
+	public WbsMessenger(WbsPlugin plugin) {
 		this.plugin = plugin;
 	}
 	
@@ -36,8 +36,8 @@ public abstract class WbsMessenger {
 	 * @param permission The permission to check
 	 * @return True if the sender has permission
 	 */
-	protected boolean checkPermission(CommandSender sender, String permission) {
-		if (permission == null || permission.equals("")) {
+	protected boolean checkPermission(CommandSender sender, @Nullable String permission) {
+		if (permission == null || permission.isEmpty()) {
 			return true;
 		}
 		if (!sender.hasPermission(permission)) {
@@ -96,7 +96,7 @@ public abstract class WbsMessenger {
 		for (T object : list) {
 			if (index >= page * entriesPerPage) {
 				if (index < (page+1) * entriesPerPage) {
-					sendMessageNoPrefix("&h" + (index + 1) + ") &r" + object.toString(), sender);
+					sendMessageNoPrefix("&h" + (index + 1) + ") &r" + object, sender);
 					success++;
 				} else {
 					break;

@@ -259,7 +259,12 @@ public final class WbsStrings {
 				if (line == null) {
 					line = word;
 				} else {
-					line += " " + word.trim();
+					if (widthFunction.apply(line) + widthFunction.apply(word.trim()) <= maxWidth) {
+						line += " " + word.trim();
+					} else {
+						lines.add(line);
+						line = word;
+					}
 				}
 				currentWidth = widthFunction.apply(line);
 			} while (currentWidth <= maxWidth && !remaining.isEmpty());

@@ -3,6 +3,7 @@ package wbs.utils.util.plugin.bootstrap;
 import io.papermc.paper.plugin.bootstrap.BootstrapContext;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NullMarked;
 import org.slf4j.event.Level;
@@ -10,6 +11,7 @@ import wbs.utils.util.WbsFileUtil;
 import wbs.utils.util.plugin.WbsAbstractSettings;
 import wbs.utils.util.plugin.WbsPlugin;
 
+import javax.naming.OperationNotSupportedException;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.logging.LogRecord;
@@ -102,5 +104,10 @@ public abstract class WbsBootstrapSettings<T extends WbsPlugin> extends WbsAbstr
         }
 
         return this.loadConfigSafely(this.genConfig(configName));
+    }
+
+    @Override
+    public WbsPlugin getPlugin() {
+        throw new UnsupportedOperationException("Can not get plugin at bootstrap time.");
     }
 }

@@ -3,12 +3,13 @@ package wbs.utils.util.configuration.conditions.comparisons;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.Nullable;
 import wbs.utils.util.configuration.WbsValueReader;
+import wbs.utils.util.plugin.WbsAbstractSettings;
 import wbs.utils.util.plugin.WbsSettings;
 
 public abstract class BinaryComparison implements ComparisonOperator {
     protected final Object comparisonValue;
 
-    public BinaryComparison(ConfigurationSection parent, String key, @Nullable WbsSettings settings, @Nullable String directory) {
+    public BinaryComparison(ConfigurationSection parent, String key, @Nullable WbsAbstractSettings settings, @Nullable String directory) {
         ConfigurationSection section = parent.getConfigurationSection(key);
 
         WbsValueReader configReader;

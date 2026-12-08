@@ -7,9 +7,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import wbs.utils.exceptions.InvalidConfigurationException;
 
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -66,6 +64,17 @@ public class WbsRegistry<T extends Keyed> implements Function<NamespacedKey, T> 
 
     public Collection<T> values() {
         return registry.values();
+    }
+
+
+    public List<T> ordered() {
+        return ordered(Comparator.comparing(Keyed::key));
+    }
+
+    public List<T> ordered(Comparator<T> comparator) {
+        return stream()
+                .sorted(comparator)
+                .toList();
     }
 
     public Collection<Key> keys() {

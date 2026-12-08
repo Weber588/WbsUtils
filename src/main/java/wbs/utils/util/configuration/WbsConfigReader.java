@@ -16,6 +16,7 @@ import wbs.utils.exceptions.InvalidConfigurationException;
 import wbs.utils.exceptions.InvalidWorldException;
 import wbs.utils.exceptions.MissingRequiredKeyException;
 import wbs.utils.util.WbsEnums;
+import wbs.utils.util.plugin.WbsAbstractSettings;
 import wbs.utils.util.plugin.WbsSettings;
 import wbs.utils.util.string.WbsStrings;
 
@@ -120,7 +121,7 @@ public final class WbsConfigReader {
      * @return A non-null enum value
      */
     public static <T extends Enum<T>> T getRequiredEnum(ConfigurationSection section, String field,
-                                                                 @Nullable WbsSettings settings, @Nullable String directory, Class<T> clazz) throws InvalidConfigurationException {
+                                                        @Nullable WbsAbstractSettings settings, @Nullable String directory, Class<T> clazz) throws InvalidConfigurationException {
         return Objects.requireNonNull(getEnum(section, field, settings, directory, clazz, true));
     }
 
@@ -134,7 +135,7 @@ public final class WbsConfigReader {
      * @return An enum that may be null
      */
     public static <T extends Enum<T>> @Nullable T getEnum(ConfigurationSection section, String field,
-                                                                 @Nullable WbsSettings settings, @Nullable String directory, Class<T> clazz) throws InvalidConfigurationException {
+                                                                 @Nullable WbsAbstractSettings settings, @Nullable String directory, Class<T> clazz) throws InvalidConfigurationException {
         return getEnum(section, field, settings, directory, clazz, false);
     }
 
@@ -149,7 +150,7 @@ public final class WbsConfigReader {
      * @return An enum that may be null
      */
     private static <T extends Enum<T>> @Nullable T getEnum(ConfigurationSection section, String field,
-                                                           @Nullable WbsSettings settings, @Nullable String directory, Class<T> clazz, boolean isRequired) throws InvalidConfigurationException {
+                                                           @Nullable WbsAbstractSettings settings, @Nullable String directory, Class<T> clazz, boolean isRequired) throws InvalidConfigurationException {
         String asString = section.getString(field);
 
         if (asString == null) {
