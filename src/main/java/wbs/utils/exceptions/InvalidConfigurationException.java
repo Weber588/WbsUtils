@@ -2,6 +2,7 @@ package wbs.utils.exceptions;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.Nullable;
+import wbs.utils.util.plugin.WbsAbstractSettings;
 
 /**
  * Thrown when a {@link ConfigurationSection} is either malformed and not valid
@@ -35,5 +36,13 @@ public class InvalidConfigurationException extends RuntimeException {
     }
     public boolean isLogged() {
         return isLogged;
+    }
+
+    public void setLogged(boolean isLogged) {
+        this.isLogged = isLogged;
+    }
+
+    public void log(WbsAbstractSettings settings) {
+        settings.logError(this);
     }
 }

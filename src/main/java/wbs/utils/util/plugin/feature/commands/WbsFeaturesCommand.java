@@ -8,11 +8,12 @@ import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.command.CommandSender;
+import wbs.utils.exceptions.InvalidConfigurationException;
 import wbs.utils.util.commands.brigadier.WbsCommand;
 import wbs.utils.util.plugin.WbsAbstractSettings;
 import wbs.utils.util.plugin.WbsMessageBuilder;
 import wbs.utils.util.plugin.WbsPlugin;
-import wbs.utils.util.plugin.feature.ConfigField;
+import wbs.utils.util.configuration.serialization.ConfigField;
 import wbs.utils.util.plugin.feature.FeatureSettings;
 
 import java.lang.reflect.Field;
@@ -66,8 +67,8 @@ public abstract class WbsFeaturesCommand extends WbsCommand {
             }
 
             WbsMessageBuilder fieldsMessage = plugin.buildMessageNoPrefix("");
-            List<ConfigField> fields = feature.getConfigFields(settings);
-            for (ConfigField field : fields) {
+            List<ConfigField<?, ?>> fields = feature.getConfigFields(settings);
+            for (ConfigField<?, ?> field : fields) {
                 Field reflectField = field.field();
                 if (reflectField.getName().equals("isEnabled") && reflectField.getDeclaringClass().equals(FeatureSettings.class)) {
                     continue;
@@ -76,9 +77,10 @@ public abstract class WbsFeaturesCommand extends WbsCommand {
                 Object fieldValue;
 
                 try {
-                    fieldValue = field.readFrom(feature);
-                } catch (IllegalAccessException e) {
+                    fieldValue = field.readFromField(feature);
+                } catch (InvalidConfigurationException e) {
                     fieldValue = "<IO Error>";
+                    settings.logError(e.getMessage(), e.getDirectory());
                 }
 
                 fieldsMessage.append("\n    " + field.getKey() + ": ");

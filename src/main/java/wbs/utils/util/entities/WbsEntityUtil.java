@@ -1,6 +1,8 @@
 package wbs.utils.util.entities;
 
-import org.bukkit.*;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
@@ -8,11 +10,8 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Waterlogged;
 import org.bukkit.entity.Damageable;
-import org.bukkit.entity.EnderDragon;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -196,27 +195,11 @@ public final class WbsEntityUtil {
      * @param target The entity to damage
      * @param damage The amount of damage to deal
      * @param attacker The attacking entity to deal the damage. Nullable.
+     * @deprecated Fixed in Paper
      */
+    @Deprecated
     public static void damage(Damageable target, double damage, LivingEntity attacker) {
-        if (target instanceof EnderDragon) {
-            EnderDragon dragon = (EnderDragon) target;
-
-            EntityDamageByEntityEvent event = new EntityDamageByEntityEvent(attacker, target, EntityDamageEvent.DamageCause.MAGIC, damage);
-
-            Bukkit.getPluginManager().callEvent(event);
-            if (event.isCancelled()) {
-                return;
-            }
-
-            // Credits to 469512345 on spigot.com
-            dragon.setHealth(dragon.getHealth() - damage);
-            dragon.playHurtAnimation(0);
-            dragon.getWorld().playSound(dragon.getLocation(), Sound.ENTITY_ENDER_DRAGON_HURT, 100, 1);
-
-            dragon.setLastDamageCause(event);
-        } else {
-            target.damage(damage, attacker);
-        }
+        target.damage(damage, attacker);
     }
 
     /**

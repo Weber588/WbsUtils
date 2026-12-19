@@ -21,7 +21,6 @@ import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
 import org.bukkit.block.Biome;
 import org.bukkit.block.Block;
@@ -38,7 +37,10 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import wbs.utils.util.*;
+import wbs.utils.util.WbsColours;
+import wbs.utils.util.WbsKeyed;
+import wbs.utils.util.WbsMath;
+import wbs.utils.util.WbsRegistryUtil;
 import wbs.utils.util.colour.ColourHSV;
 import wbs.utils.util.commands.brigadier.WbsCommand;
 import wbs.utils.util.commands.brigadier.WbsSubcommand;
@@ -54,8 +56,6 @@ import wbs.utils.util.particles.entity.interpolation.ValueKeyframe;
 import wbs.utils.util.persistent.BlockChunkStorageUtil;
 import wbs.utils.util.persistent.WbsPersistentDataType;
 import wbs.utils.util.plugin.WbsPlugin;
-import wbs.utils.util.pluginhooks.PluginHookManager;
-import wbs.utils.util.pluginhooks.VaultWrapper;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -72,6 +72,11 @@ public class WbsUtils extends WbsPlugin {
 
 	private boolean isLoaded = false;
 
+	private UtilsSettings settings;
+	public UtilsSettings getSettings() {
+		return settings;
+	}
+
 	@Override
 	public void onLoad() {
 		instance = this;
@@ -87,10 +92,17 @@ public class WbsUtils extends WbsPlugin {
 
 		WbsParticleEffect.setPlugin(this);
 
+		settings = new UtilsSettings(this);
+		settings.reload();
+
+		registerCommand();
+	}
+
+	private void registerCommand() {
 		WbsCommand.getStatic(this, "utils")
 				.addSubcommands(
 						WbsSubcommand.simpleSubcommand(this, "reload", context -> {
-							configure();
+							settings.reload();
 							sendMessage("Reloaded! See console for details.", context.getSource().getSender());
 						}),
 						getMiniMessageCommand(),
@@ -317,14 +329,9 @@ public class WbsUtils extends WbsPlugin {
 				).addAliases("wbsutils", "wbsutils:utils", "wbsutils:wbsutils")
 				.setPermission("wbsutils.command")
 				.register();
-
-		// TODO: Actually add a config omg
-		setDisplays("&8[&7WbsUtils&8]", NamedTextColor.GRAY, NamedTextColor.AQUA, NamedTextColor.RED);
-
-		configure();
 	}
 
-    private WbsSubcommand getTranslateCommand() {
+	private WbsSubcommand getTranslateCommand() {
 		WbsSimpleArgument<@Nullable String> translationKeyArg = new WbsSimpleArgument<>("translation_key", StringArgumentType.greedyString(), null, String.class);
 		return WbsSubcommand.simpleArgumentSubcommand(this, "translate", List.of(translationKeyArg), (context, map) -> {
 			String translationKey = map.get(translationKeyArg);
@@ -481,13 +488,6 @@ public class WbsUtils extends WbsPlugin {
 		}.addSimpleArgument(arg);
 	}
 
-	public void configure() {
-		PluginHookManager.isConfigured = false;
-		PluginHookManager.configure();
-
-		VaultWrapper.isConfigured = false;
-		VaultWrapper.configure();
-	}
 
     @Override
     public void onDisable() {

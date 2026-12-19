@@ -7,6 +7,7 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.UnknownNullability;
 import wbs.utils.util.plugin.feature.FeatureSettings;
 import wbs.utils.util.string.WbsStrings;
 
@@ -213,6 +214,23 @@ public abstract class WbsAbstractSettings {
         return List.of();
     }
 
+    @UnknownNullability
+    public FeatureSettings getFeature(String key) {
+        return getFeatures().stream()
+                .filter(feature -> feature.key().equals(key))
+                .findFirst()
+                .orElse(null);
+    }
+
+    @UnknownNullability
+    public <T extends FeatureSettings> T getFeature(Class<T> clazz) {
+        return getFeatures().stream()
+                .filter(feature -> feature.getClass().equals(clazz))
+                .map(clazz::cast)
+                .findFirst()
+                .orElse(null);
+    }
+
     /**
      * Load all features provided by {@link #getFeatures()} from the child section of the given config, returning whether a save is required.
      * @param config The parent section to read from
@@ -267,4 +285,11 @@ public abstract class WbsAbstractSettings {
     }
 
     public abstract WbsPlugin getPlugin();
+
+    public void logError(wbs.utils.exceptions.InvalidConfigurationException e) {
+        if (!e.isLogged()) {
+            logError(e.getMessage(), e.getDirectory());
+            e.setLogged(true);
+        }
+    }
 }

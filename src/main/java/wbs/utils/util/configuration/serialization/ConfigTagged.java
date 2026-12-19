@@ -1,7 +1,8 @@
-package wbs.utils.util.plugin.feature;
+package wbs.utils.util.configuration.serialization;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.ApiStatus;
+import wbs.utils.exceptions.InvalidConfigurationException;
 import wbs.utils.util.configuration.WbsValueReader;
 import wbs.utils.util.plugin.WbsAbstractSettings;
 
@@ -11,12 +12,16 @@ import java.util.List;
 import java.util.Objects;
 
 public interface ConfigTagged {
-    default List<ConfigField> getConfigFields(WbsAbstractSettings settings) {
-        List<ConfigField> values = new LinkedList<>();
+    default List<ConfigField<?, ?>> getConfigFields(WbsAbstractSettings settings) {
+        List<ConfigField<?, ?>> values = new LinkedList<>();
 
         List<Field> fields = getAllDeclaredFields();
         for (Field field : fields) {
-            ConfigField config = ConfigField.from(field, settings);
+            if (!field.isAnnotationPresent(ConfigSerialize.class)) {
+                continue;
+            }
+
+            ConfigField<?, ?> config = SerializationTypeManager.getConfigField(field, settings);
             if (config != null) {
                 values.add(config);
             }
@@ -41,8 +46,16 @@ public interface ConfigTagged {
     default void reload(WbsValueReader reader) {
         WbsAbstractSettings settings = reader.settings();
 
-        for (ConfigField configField : this.getConfigFields(settings)) {
-            configField.updateField(reader, this);
+        for (ConfigField<?, ?> configField : this.getConfigFields(settings)) {
+            try {
+                configField.fromConfigToField(reader.section(), this, reader.directory());
+            } catch (InvalidConfigurationException e) {
+                String dir = e.getDirectory();
+                if (dir == null) {
+                    dir = "Internal";
+                }
+                settings.logError(e.getMessage(), dir);
+            }
         }
 
         configure(reader);
@@ -56,8 +69,16 @@ public interface ConfigTagged {
     default boolean writeSection(ConfigurationSection section, WbsAbstractSettings settings) {
         boolean requireSave = false;
 
-        for (ConfigField configField : getConfigFields(settings)) {
-            requireSave |= configField.writeToConfig(section, this);
+        for (ConfigField<?, ?> configField : getConfigFields(settings)) {
+            try {
+                requireSave |= configField.fromFieldToConfig(this, section);
+            } catch (InvalidConfigurationException e) {
+                String dir = e.getDirectory();
+                if (dir == null) {
+                    dir = "Internal";
+                }
+                settings.logError(e.getMessage(), dir);
+            }
         }
 
         requireSave |= writeSectionInternal(section);
@@ -101,7 +122,7 @@ public interface ConfigTagged {
         reload(reader);
     }
 
-    default Object get(ConfigField field) throws IllegalAccessException {
-        return field.readFrom(this);
+    default Object get(ConfigField<?, ?> field) throws IllegalAccessException {
+        return field.readFromField(this);
     }
 }

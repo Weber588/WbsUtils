@@ -4,28 +4,26 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.context.CommandContext;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.dialog.Dialog;
-import io.papermc.paper.dialog.DialogResponseView;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.DialogBase;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.action.DialogActionCallback;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
-import io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.JoinConfiguration;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.ClickCallback;
 import org.jspecify.annotations.Nullable;
 import wbs.utils.util.commands.brigadier.WbsSubcommand;
+import wbs.utils.util.configuration.serialization.ConfigDialogField;
+import wbs.utils.util.configuration.serialization.ConfigField;
 import wbs.utils.util.plugin.WbsAbstractSettings;
 import wbs.utils.util.plugin.WbsPlugin;
-import wbs.utils.util.plugin.feature.ConfigField;
 import wbs.utils.util.plugin.feature.FeatureSettings;
 
-import java.math.BigInteger;
-import java.util.*;
-import java.util.function.Function;
+import java.util.LinkedList;
+import java.util.List;
 
 public class FeaturesDialogCommand extends WbsSubcommand {
     private final WbsAbstractSettings settings;
@@ -54,12 +52,8 @@ public class FeaturesDialogCommand extends WbsSubcommand {
         List<ActionButton> buttons = new LinkedList<>();
 
         for (FeatureSettings feature : features) {
-            String description = feature.description();
+            TextComponent tooltip = feature.description();
 
-            Component tooltip = null;
-            if (description != null) {
-                tooltip = Component.text(description);
-            }
             ActionButton actionButton = getActionButton(feature.display(), tooltip, (view, audience) -> {
                 audience.showDialog(getDialog(feature));
             });
@@ -94,88 +88,31 @@ public class FeaturesDialogCommand extends WbsSubcommand {
 
     private Dialog getDialog(FeatureSettings feature) {
         List<DialogInput> inputs = new LinkedList<>();
-        Map<ConfigField, Function<DialogResponseView, Object>> viewFields = new HashMap<>();
 
-        for (ConfigField field : feature.getConfigFields(settings)) {
-            Object fieldValue;
-            try {
-                fieldValue = field.readFrom(feature);
-            } catch (IllegalAccessException e) {
-                fieldValue = "<IO Error>";
+        for (ConfigField<?, ?> field : feature.getConfigFields(settings)) {
+            if (field instanceof ConfigDialogField<?, ?> dialogAdapter) {
+                DialogInput input = dialogAdapter.fromFieldToDialog(feature);
+
+                if (input != null) {
+                    inputs.add(input);
+                }
             }
-
-            final String inputKey = field.getKey().replace("-", "_");
-
-            Component inputDisplay = Component.text(field.getKey());
-
-            List<String> description = field.getDescription();
-            if (description != null && !description.isEmpty()) {
-                inputDisplay = inputDisplay.hoverEvent(Component.join(JoinConfiguration.newlines(), description.stream().map(Component::text).toList()));
-            }
-
-            viewFields.put(field, view -> Objects.requireNonNull(view.getText(inputKey)));
-
-            DialogInput input = switch (fieldValue) {
-                case Boolean bool -> {
-                    viewFields.put(field, view -> Objects.requireNonNull(view.getBoolean(inputKey)));
-
-                    yield DialogInput.bool(inputKey, inputDisplay)
-                            .initial(bool)
-                            .build();
-                }
-                case String string -> DialogInput.text(inputKey, inputDisplay)
-                        .initial(string)
-                        .build();
-                case Number num -> {
-                    float step = field.annotation().step();
-
-                    if ((num instanceof Integer || num instanceof Long || num instanceof BigInteger) && step < 0) {
-                        step = 1;
-                    }
-
-                    viewFields.put(field, view -> Objects.requireNonNull(view.getFloat(inputKey)));
-                    yield DialogInput.numberRange(inputKey, inputDisplay, field.annotation().min(), field.annotation().max())
-                            .step(step < 0 ? null : step)
-                            .initial(num.floatValue())
-                            .build();
-                }
-                case Enum<?> val -> {
-                    String[] allowedValues = field.annotation().allowedValues();
-                    if (allowedValues.length == 0) {
-                        allowedValues = Arrays.stream(val.getClass().getEnumConstants())
-                                .map(Enum::name)
-                                .toArray(String[]::new);
-                    }
-
-                    List<SingleOptionDialogInput.OptionEntry> entries = Arrays.stream(allowedValues)
-                            .map(value -> SingleOptionDialogInput.OptionEntry.create(value, null, value.equals(val.name())))
-                            .toList();
-
-                    //noinspection unchecked
-                    viewFields.put(field, view -> Enum.valueOf(val.getClass(), Objects.requireNonNull(view.getText(inputKey))));
-                    yield DialogInput.singleOption(inputKey, inputDisplay, entries)
-                            .build();
-                }
-                default -> DialogInput.text(inputKey, inputDisplay).build();
-            };
-
-            inputs.add(input);
         }
 
         List<DialogBody> displays = new LinkedList<>();
 
-        String description = feature.description();
+        TextComponent description = feature.description();
         if (description != null) {
-            displays.add(DialogBody.plainMessage(Component.text(description)));
+            displays.add(DialogBody.plainMessage(description, 512));
         }
 
         List<ActionButton> actionButtons = List.of(
                 getActionButton(Component.text("Save"), null, (view, audience) -> {
                     boolean isEnabled = feature.isEnabled();
-                    for (ConfigField field : feature.getConfigFields(settings)) {
-                        Object value = viewFields.get(field).apply(view);
-                        field.updateField(feature, value, "Command");
-                        audience.sendMessage(Component.text("Set " + field.field().getName() + " to " + value));
+                    for (ConfigField<?, ?> field : feature.getConfigFields(settings)) {
+                        if (field instanceof ConfigDialogField<?, ?> dialogConfigurable) {
+                            dialogConfigurable.fromDialogToField(view, feature, "Command");
+                        }
                     }
 
                     if (isEnabled && !feature.isEnabled()) {

@@ -1,19 +1,28 @@
 package wbs.utils.util.plugin.feature;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jspecify.annotations.Nullable;
 import wbs.utils.util.configuration.WbsValueReader;
+import wbs.utils.util.configuration.serialization.ConfigSerialize;
+import wbs.utils.util.configuration.serialization.ConfigTagged;
 import wbs.utils.util.plugin.WbsAbstractSettings;
 
 import java.util.List;
 
+import static wbs.utils.util.configuration.serialization.types.BooleanFieldConfigAdapter.ConfigBoolean;
+
 public abstract class FeatureSettings implements ConfigTagged {
+    public static final boolean DEFAULT_ENABLED = false;
+
     protected final WbsAbstractSettings settings;
     private final String key;
     @ConfigSerialize(key = "enabled")
-    private boolean isEnabled = false;
+    @ConfigBoolean(defaultValue = DEFAULT_ENABLED)
+    private boolean isEnabled = DEFAULT_ENABLED;
 
     public FeatureSettings(WbsAbstractSettings settings, String key) {
         this.settings = settings;
@@ -68,7 +77,7 @@ public abstract class FeatureSettings implements ConfigTagged {
     }
 
     @Nullable
-    public String description() {
+    public TextComponent description() {
         return null;
     }
 
@@ -76,9 +85,11 @@ public abstract class FeatureSettings implements ConfigTagged {
     public ConfigurationSection createSection(ConfigurationSection parentSection, String key) {
         ConfigurationSection section = ConfigTagged.super.createSection(parentSection, key);
 
-        String description = description();
+        TextComponent description = description();
         if (description != null) {
-            parentSection.setComments(key, List.of(description));
+            parentSection.setComments(key, List.of(
+                    PlainTextComponentSerializer.plainText().serialize(description).split("\n"))
+            );
         }
 
         return section;

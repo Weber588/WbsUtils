@@ -7,20 +7,19 @@ import org.bukkit.Bukkit;
 import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.serialization.ConfigurationSerializable;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ItemType;
 import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.UnknownNullability;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import wbs.utils.exceptions.InvalidConfigurationException;
 import wbs.utils.util.WbsEnums;
 import wbs.utils.util.plugin.WbsAbstractSettings;
-import wbs.utils.util.plugin.WbsSettings;
 
 import java.text.NumberFormat;
 import java.text.ParseException;
@@ -31,12 +30,14 @@ import java.util.function.Function;
 
 @NullMarked
 public class WbsValueReader {
-    public static final String DEFAULT_REQUIRED_VALUE_ERROR = "\"%s\" is a required value.";
+    public static final String MSG_ERROR_REQUIRED = "\"%s\" is a required value.";
+    public static final String MSG_ERROR_ENUM_INVALID = "\"%s\" is not a valid value for %s. Please choose from the following: %s";
+    public static final String MSG_ERROR_NAMESPACED_KEY_INVALID = "Invalid namespaced key: %s";
 
     @Nullable
     private WbsAbstractSettings settings;
     private boolean isRequired = false;
-    private String requiredValueString = DEFAULT_REQUIRED_VALUE_ERROR;
+    private String requiredValueString = MSG_ERROR_REQUIRED;
     private ConfigurationSection section;
     private String key;
     @Nullable
@@ -55,6 +56,10 @@ public class WbsValueReader {
         this.requiredValueString = clone.requiredValueString;
     }
 
+    @Contract("-> new")
+    public WbsValueReader getChildReader() {
+        return getChildReader(key, null);
+    }
     @Contract("_ -> new")
     public WbsValueReader getChildReader(String sectionKey) {
         return getChildReader(sectionKey, null);
@@ -264,6 +269,10 @@ public class WbsValueReader {
         return section.get(key) instanceof Number;
     }
 
+    public boolean isSection() {
+        return section.isConfigurationSection(key);
+    }
+
     private @Nullable String getSubdirectory(String childKey) {
         String directory = directory();
         return directory == null ? null : directory + "/" + childKey;
@@ -325,6 +334,15 @@ public class WbsValueReader {
     }
 
     @UnknownNullability
+    public <T extends ConfigurationSerializable> T readSerializable(Class<T> clazz) {
+        return readSerializable(clazz, null);
+    }
+    @UnknownNullability
+    public <T extends ConfigurationSerializable> T readSerializable(Class<T> clazz, @Nullable T defaultValue) {
+        return validateNullability(section.getSerializable(key, clazz, defaultValue));
+    }
+
+    @UnknownNullability
     public <T> T construct(ConfigConstructor<T> constructor) {
         return validateNullability(constructor.construct(section, key, settings, directory()));
     }
@@ -361,8 +379,8 @@ public class WbsValueReader {
 
         E instance = WbsEnums.getEnumFromString(clazz, asString);
 
-        return validateParsing(instance, "\"" + asString + "\" is not a valid value for " + clazz.getName() + ". Please choose from the following: " +
-                WbsEnums.joiningPrettyStrings(clazz), defaultValue);
+        return validateParsing(instance, MSG_ERROR_ENUM_INVALID
+                .formatted(asString, clazz.getName(), WbsEnums.joiningPrettyStrings(clazz)), defaultValue);
     }
 
     @UnknownNullability
@@ -387,7 +405,7 @@ public class WbsValueReader {
 
         NamespacedKey namespacedKey = parseNamespacedKey(asString, defaultNamespace);
 
-        return validateParsing(namespacedKey, "Invalid namespaced key: %s".formatted(asString), defaultValue);
+        return validateParsing(namespacedKey, MSG_ERROR_NAMESPACED_KEY_INVALID.formatted(asString), defaultValue);
     }
 
     public static @Nullable NamespacedKey parseNamespacedKey(@Nullable String asString, @Nullable Plugin defaultNamespace) {
@@ -610,7 +628,7 @@ public class WbsValueReader {
     }
 
     @UnknownNullability
-    public <I, T> List<T> getListFromType(boolean allowNullEntries, boolean treatExceptionsAsNull, boolean logErrors, Class<I> iClass, Function<@NotNull I, @Nullable T> reader) {
+    public <I, T> List<T> getListFromType(boolean allowNullEntries, boolean treatExceptionsAsNull, boolean logErrors, Class<I> iClass, Function<I, @Nullable T> reader) {
         return getList(allowNullEntries, treatExceptionsAsNull, logErrors, o -> {
             if (iClass.isAssignableFrom(o.getClass())) {
                 return reader.apply(iClass.cast(o));
@@ -619,7 +637,7 @@ public class WbsValueReader {
         });
     }
     @UnknownNullability
-    public <T> List<T> getList(boolean bypassNullabilityCheck, boolean treatExceptionsAsNull, boolean logErrors, Function<@NotNull Object, @Nullable T> reader) {
+    public <T> List<T> getList(boolean bypassNullabilityCheck, boolean treatExceptionsAsNull, boolean logErrors, Function<Object, @Nullable T> reader) {
         List<?> list = section.getList(key);
         
         if (list == null) {
